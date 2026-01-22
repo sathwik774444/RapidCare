@@ -9,35 +9,35 @@ export async function POST(request: NextRequest) {
 
     if (!id || !password) {
       return NextResponse.json(
-        { error: 'Doctor ID and password are required' },
+        { error: 'Hospital ID and password are required' },
         { status: 400 }
       );
     }
 
-    // Get doctor
-    const doctor = await db.getDoctor(id);
-    if (!doctor) {
+    // Get hospital
+    const hospital = await db.getHospital(id);
+    if (!hospital) {
       return NextResponse.json(
-        { error: 'Invalid Doctor ID or password' },
+        { error: 'Invalid Hospital ID or password' },
         { status: 401 }
       );
     }
 
     // Verify password
-    const isValid = await comparePassword(password, doctor.password);
+    const isValid = await comparePassword(password, hospital.password);
     if (!isValid) {
       return NextResponse.json(
-        { error: 'Invalid Doctor ID or password' },
+        { error: 'Invalid Hospital ID or password' },
         { status: 401 }
       );
     }
 
-    // Return doctor without password
-    const { password: _, ...doctorWithoutPassword } = doctor;
+    // Return hospital without password
+    const { password: _, ...hospitalWithoutPassword } = hospital;
 
     return NextResponse.json({
       message: 'Login successful',
-      user: doctorWithoutPassword,
+      user: hospitalWithoutPassword,
     });
   } catch (error: any) {
     return NextResponse.json(

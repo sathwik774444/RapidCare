@@ -7,17 +7,15 @@ import Link from 'next/link';
 export default function RegisterPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const role = searchParams.get('role') as 'doctor' | 'compounder' | null;
+  const role = searchParams.get('role') as 'hospital' | 'compounder' | null;
 
   const [formData, setFormData] = useState({
-    // Doctor fields
-    doctorId: '',
-    doctorName: '',
+    // Hospital fields
+    hospitalId: '',
     hospitalName: '',
     latitude: '',
     longitude: '',
-    specialization: '',
-    mobileNumber: '',
+    contactNumber: '',
     // Compounder fields
     ambulanceId: '',
     ambulanceNumber: '',
@@ -32,7 +30,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!role || (role !== 'doctor' && role !== 'compounder')) {
+    if (!role || (role !== 'hospital' && role !== 'compounder')) {
       router.push('/');
     }
   }, [role, router]);
@@ -49,16 +47,14 @@ export default function RegisterPage() {
     }
 
     try {
-      const endpoint = role === 'doctor' ? '/api/auth/register/doctor' : '/api/auth/register/compounder';
-      const payload = role === 'doctor' 
+      const endpoint = role === 'hospital' ? '/api/auth/register/hospital' : '/api/auth/register/compounder';
+      const payload = role === 'hospital' 
         ? {
-            doctorId: formData.doctorId,
-            doctorName: formData.doctorName,
+            hospitalId: formData.hospitalId,
             hospitalName: formData.hospitalName,
             latitude: parseFloat(formData.latitude),
             longitude: parseFloat(formData.longitude),
-            specialization: formData.specialization,
-            mobileNumber: formData.mobileNumber,
+            contactNumber: formData.contactNumber,
             password: formData.password,
           }
         : {
@@ -66,7 +62,7 @@ export default function RegisterPage() {
             ambulanceNumber: formData.ambulanceNumber,
             compounderName: formData.compounderName,
             driverName: formData.driverName,
-            mobileNumber: formData.mobileNumber,
+            mobileNumber: formData.contactNumber,
             password: formData.password,
           };
 
@@ -85,7 +81,7 @@ export default function RegisterPage() {
       // Store user info and redirect
       localStorage.setItem('user', JSON.stringify(data.user));
       localStorage.setItem('role', role || '');
-      router.push(role === 'doctor' ? '/dashboard/doctor' : '/dashboard/compounder');
+      router.push(role === 'hospital' ? '/dashboard/hospital' : '/dashboard/compounder');
     } catch (err: any) {
       setError(err.message || 'Registration failed. Please try again.');
     } finally {
@@ -100,7 +96,7 @@ export default function RegisterPage() {
       <div className="card max-w-2xl w-full animate-fade-in">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Register as {role === 'doctor' ? 'Doctor' : 'Compounder'}
+            Register as {role === 'hospital' ? 'Hospital' : 'Compounder'}
           </h1>
           <p className="text-gray-600">Create your account to get started</p>
         </div>
@@ -112,32 +108,19 @@ export default function RegisterPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {role === 'doctor' ? (
+          {role === 'hospital' ? (
             <>
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Doctor ID *
+                  Hospital ID *
                 </label>
                 <input
                   type="text"
                   required
                   className="input-field"
-                  value={formData.doctorId}
-                  onChange={(e) => setFormData({ ...formData, doctorId: e.target.value })}
-                  placeholder="Enter unique Doctor ID"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Doctor Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  className="input-field"
-                  value={formData.doctorName}
-                  onChange={(e) => setFormData({ ...formData, doctorName: e.target.value })}
-                  placeholder="Enter your full name"
+                  value={formData.hospitalId}
+                  onChange={(e) => setFormData({ ...formData, hospitalId: e.target.value })}
+                  placeholder="Enter unique Hospital ID"
                 />
               </div>
               <div>
@@ -185,28 +168,15 @@ export default function RegisterPage() {
               </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Specialization *
-                </label>
-                <input
-                  type="text"
-                  required
-                  className="input-field"
-                  value={formData.specialization}
-                  onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
-                  placeholder="e.g., Emergency Medicine, Cardiology"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Mobile Number *
+                  Contact Number *
                 </label>
                 <input
                   type="tel"
                   required
                   className="input-field"
-                  value={formData.mobileNumber}
-                  onChange={(e) => setFormData({ ...formData, mobileNumber: e.target.value })}
-                  placeholder="Enter mobile number"
+                  value={formData.contactNumber}
+                  onChange={(e) => setFormData({ ...formData, contactNumber: e.target.value })}
+                  placeholder="Enter contact number"
                 />
               </div>
             </>
@@ -272,8 +242,8 @@ export default function RegisterPage() {
                   type="tel"
                   required
                   className="input-field"
-                  value={formData.mobileNumber}
-                  onChange={(e) => setFormData({ ...formData, mobileNumber: e.target.value })}
+                    value={formData.contactNumber}
+                  onChange={(e) => setFormData({ ...formData, contactNumber: e.target.value })}
                   placeholder="Enter mobile number"
                 />
               </div>

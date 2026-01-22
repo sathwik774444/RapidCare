@@ -42,10 +42,14 @@ const PatientCaseSchema = new Schema<PatientCase>({
     required: true,
     index: true,
   },
-  assignedHospital: {
+  assignedHospitalId: {
     type: String,
+    index: true,
   },
-  assignedDoctor: {
+  assignedHospital: {
+    type: String, // Hospital name for display
+  },
+  assignedDoctorId: {
     type: String,
     index: true,
   },

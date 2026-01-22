@@ -35,42 +35,43 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Get all doctors/hospitals
-    const doctors = await db.getAllDoctors();
+    // Get all hospitals (not doctors)
+    const hospitals = await db.getAllHospitals();
     
-    if (doctors.length === 0) {
+    if (hospitals.length === 0) {
       return NextResponse.json(
-        { error: 'No hospitals available. Please register a doctor first.' },
+        { error: 'No hospitals available. Please register a hospital first.' },
         { status: 400 }
       );
     }
 
     // Find nearest hospital using Haversine formula
-    let nearestDoctor = doctors[0];
+    let nearestHospital = hospitals[0];
     let minDistance = Infinity;
 
     if (ambulanceLocation && ambulanceLocation.latitude && ambulanceLocation.longitude) {
-      for (const doctor of doctors) {
+      for (const hospital of hospitals) {
         const distance = calculateDistance(
           ambulanceLocation.latitude,
           ambulanceLocation.longitude,
-          doctor.latitude,
-          doctor.longitude
+          hospital.latitude,
+          hospital.longitude
         );
         
         if (distance < minDistance) {
           minDistance = distance;
-          nearestDoctor = doctor;
+          nearestHospital = hospital;
         }
       }
     }
 
-    // Create patient case
+    // Create patient case - assign hospital, NOT doctor
     const patientCase: PatientCase = {
       patientId: generateId(),
       ambulanceId,
-      assignedHospital: nearestDoctor.hospitalName,
-      assignedDoctor: nearestDoctor.doctorId,
+      assignedHospitalId: nearestHospital.hospitalId,
+      assignedHospital: nearestHospital.hospitalName,
+      // assignedDoctorId is NOT set at creation time
       patientName,
       age: parseInt(age),
       gender,
@@ -107,7 +108,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       message: 'Patient case created and hospital assigned',
       patientCase: caseWithoutLocation,
-      assignedHospital: nearestDoctor.hospitalName,
+      assignedHospital: nearestHospital.hospitalName,
       distance: minDistance !== Infinity ? `${minDistance.toFixed(2)} km` : 'N/A',
     });
   } catch (error: any) {

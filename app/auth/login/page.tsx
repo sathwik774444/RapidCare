@@ -7,7 +7,7 @@ import Link from 'next/link';
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const role = searchParams.get('role') as 'doctor' | 'compounder' | null;
+  const role = searchParams.get('role') as 'hospital' | 'compounder' | null;
 
   const [formData, setFormData] = useState({
     id: '',
@@ -18,7 +18,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!role || (role !== 'doctor' && role !== 'compounder')) {
+    if (!role || (role !== 'hospital' && role !== 'compounder')) {
       router.push('/');
     }
   }, [role, router]);
@@ -29,7 +29,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const endpoint = role === 'doctor' ? '/api/auth/login/doctor' : '/api/auth/login/compounder';
+      const endpoint = role === 'hospital' ? '/api/auth/login/hospital' : '/api/auth/login/compounder';
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -48,7 +48,7 @@ export default function LoginPage() {
       // Store user info and redirect
       localStorage.setItem('user', JSON.stringify(data.user));
       localStorage.setItem('role', role || '');
-      router.push(role === 'doctor' ? '/dashboard/doctor' : '/dashboard/compounder');
+      router.push(role === 'hospital' ? '/dashboard/hospital' : '/dashboard/compounder');
     } catch (err: any) {
       setError(err.message || 'Login failed. Please try again.');
     } finally {
@@ -63,7 +63,7 @@ export default function LoginPage() {
       <div className="card max-w-md w-full animate-fade-in">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Login as {role === 'doctor' ? 'Doctor' : 'Compounder'}
+            Login as {role === 'hospital' ? 'Hospital' : 'Compounder'}
           </h1>
           <p className="text-gray-600">Welcome back! Please login to continue</p>
         </div>
@@ -77,7 +77,7 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
-              {role === 'doctor' ? 'Doctor ID' : 'Ambulance ID'} *
+              {role === 'hospital' ? 'Hospital ID' : 'Ambulance ID'} *
             </label>
             <input
               type="text"
@@ -85,7 +85,7 @@ export default function LoginPage() {
               className="input-field"
               value={formData.id}
               onChange={(e) => setFormData({ ...formData, id: e.target.value })}
-              placeholder={`Enter your ${role === 'doctor' ? 'Doctor' : 'Ambulance'} ID`}
+              placeholder={`Enter your ${role === 'hospital' ? 'Hospital' : 'Ambulance'} ID`}
             />
           </div>
           <div>

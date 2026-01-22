@@ -1,14 +1,22 @@
-export type UserRole = 'doctor' | 'compounder';
+export type UserRole = 'hospital' | 'compounder';
 
-export interface Doctor {
-  doctorId: string;
-  doctorName: string;
+// Hospital is the primary authenticated entity
+export interface Hospital {
+  hospitalId: string;
   hospitalName: string;
   latitude: number;
   longitude: number;
+  contactNumber: string;
+  password: string;
+}
+
+// Doctor is now a sub-entity (no direct login)
+export interface Doctor {
+  doctorId: string;
+  doctorName: string;
+  hospitalId: string; // Reference to hospital
   specialization: string;
   mobileNumber: string;
-  password: string;
 }
 
 export interface Compounder {
@@ -28,8 +36,9 @@ export type ConsciousnessLevel = 'Conscious' | 'Unconscious';
 export interface PatientCase {
   patientId: string;
   ambulanceId: string;
-  assignedHospital?: string;
-  assignedDoctor?: string;
+  assignedHospitalId?: string; // Hospital ID (required for assignment)
+  assignedHospital?: string; // Hospital name (for display)
+  assignedDoctorId?: string; // Optional doctor ID (nullable)
   patientName: string;
   age: number;
   gender: string;
@@ -73,7 +82,8 @@ export interface LiveUpdate {
 export interface DoctorInstruction {
   instructionId: string;
   patientId: string;
-  doctorId: string;
+  hospitalId: string; // Hospital that sent the instruction
+  doctorId?: string; // Optional doctor ID (nullable)
   instruction: string;
   timestamp: string;
   read: boolean;

@@ -13,9 +13,13 @@ const DoctorInstructionSchema = new Schema<DoctorInstruction>({
     required: true,
     index: true,
   },
-  doctorId: {
+  hospitalId: {
     type: String,
     required: true,
+    index: true,
+  },
+  doctorId: {
+    type: String,
     index: true,
   },
   instruction: {

@@ -1,6 +1,7 @@
-import { Doctor, Compounder, PatientCase, DoctorInstruction } from './types';
+import { Hospital, Doctor, Compounder, PatientCase, DoctorInstruction } from './types';
 import { hashPassword } from './utils';
 import connectDB from './mongodb';
+import HospitalModel from './models/Hospital';
 import DoctorModel from './models/Doctor';
 import CompounderModel from './models/Compounder';
 import PatientCaseModel from './models/PatientCase';
@@ -13,14 +14,34 @@ class Database {
     await connectDB();
   }
 
-  // Doctor operations
-  async createDoctor(doctor: Omit<Doctor, 'password'> & { password: string }): Promise<Doctor> {
+  // Hospital operations (primary authenticated entity)
+  async createHospital(hospital: Omit<Hospital, 'password'> & { password: string }): Promise<Hospital> {
     await this.ensureConnection();
-    const hashedPassword = await hashPassword(doctor.password);
-    const newDoctor = new DoctorModel({
-      ...doctor,
+    const hashedPassword = await hashPassword(hospital.password);
+    const newHospital = new HospitalModel({
+      ...hospital,
       password: hashedPassword,
     });
+    await newHospital.save();
+    return newHospital.toObject();
+  }
+
+  async getHospital(hospitalId: string): Promise<Hospital | undefined> {
+    await this.ensureConnection();
+    const hospital = await HospitalModel.findOne({ hospitalId }).lean();
+    return hospital as Hospital | undefined;
+  }
+
+  async getAllHospitals(): Promise<Hospital[]> {
+    await this.ensureConnection();
+    const hospitals = await HospitalModel.find({}).lean();
+    return hospitals as Hospital[];
+  }
+
+  // Doctor operations (sub-entity, no direct login)
+  async createDoctor(doctor: Doctor): Promise<Doctor> {
+    await this.ensureConnection();
+    const newDoctor = new DoctorModel(doctor);
     await newDoctor.save();
     return newDoctor.toObject();
   }
@@ -92,9 +113,15 @@ class Database {
     return updated as PatientCase | undefined;
   }
 
+  async getCasesByHospital(hospitalId: string): Promise<PatientCase[]> {
+    await this.ensureConnection();
+    const cases = await PatientCaseModel.find({ assignedHospitalId: hospitalId }).lean();
+    return cases as PatientCase[];
+  }
+
   async getCasesByDoctor(doctorId: string): Promise<PatientCase[]> {
     await this.ensureConnection();
-    const cases = await PatientCaseModel.find({ assignedDoctor: doctorId }).lean();
+    const cases = await PatientCaseModel.find({ assignedDoctorId: doctorId }).lean();
     return cases as PatientCase[];
   }
 

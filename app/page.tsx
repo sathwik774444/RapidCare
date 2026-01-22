@@ -6,17 +6,17 @@ import Link from 'next/link';
 
 export default function LandingPage() {
   const router = useRouter();
-  const [selectedRole, setSelectedRole] = useState<'doctor' | 'compounder' | null>(null);
+  const [selectedRole, setSelectedRole] = useState<'hospital' | 'compounder' | null>(null);
 
   useEffect(() => {
     // Check for stored role
     const storedRole = localStorage.getItem('selectedRole');
     if (storedRole) {
-      setSelectedRole(storedRole as 'doctor' | 'compounder');
+      setSelectedRole(storedRole as 'hospital' | 'compounder');
     }
   }, []);
 
-  const handleRoleSelect = (role: 'doctor' | 'compounder') => {
+  const handleRoleSelect = (role: 'hospital' | 'compounder') => {
     setSelectedRole(role);
     localStorage.setItem('selectedRole', role);
   };
@@ -38,13 +38,13 @@ export default function LandingPage() {
 
       {/* Role Selection Cards */}
       <div className="grid md:grid-cols-2 gap-8 max-w-4xl w-full mb-12">
-        {/* Doctor Card */}
+        {/* Hospital Card */}
         <div
           className={`card cursor-pointer transform transition-all duration-300 hover:scale-105 ${
-            selectedRole === 'doctor' ? 'ring-4 ring-primary-500 shadow-2xl' : ''
+            selectedRole === 'hospital' ? 'ring-4 ring-primary-500 shadow-2xl' : ''
           } animate-slide-up`}
           style={{ animationDelay: '0.3s' }}
-          onClick={() => handleRoleSelect('doctor')}
+          onClick={() => handleRoleSelect('hospital')}
         >
           <div className="text-center">
             <div className="w-20 h-20 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -58,20 +58,20 @@ export default function LandingPage() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth={2}
-                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
                 />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Doctor</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Hospital</h2>
             <p className="text-gray-600 mb-6">
               Receive emergency alerts, monitor patient conditions, and provide real-time medical instructions
             </p>
-            {selectedRole === 'doctor' && (
+            {selectedRole === 'hospital' && (
               <div className="space-y-3 animate-fade-in">
-                <Link href="/auth/register?role=doctor" className="btn-primary block text-center">
-                  Register as Doctor
+                <Link href="/auth/register?role=hospital" className="btn-primary block text-center">
+                  Register as Hospital
                 </Link>
-                <Link href="/auth/login?role=doctor" className="btn-secondary block text-center">
+                <Link href="/auth/login?role=hospital" className="btn-secondary block text-center">
                   Login
                 </Link>
               </div>

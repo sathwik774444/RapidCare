@@ -3,12 +3,12 @@ import { db } from '@/lib/database';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ doctorId: string }> }
+  { params }: { params: Promise<{ hospitalId: string }> }
 ) {
   try {
-    const { doctorId } = await params;
+    const { hospitalId } = await params;
 
-    const cases = await db.getCasesByDoctor(doctorId);
+    const cases = await db.getCasesByHospital(hospitalId);
 
     return NextResponse.json({
       cases: cases.sort((a, b) => 

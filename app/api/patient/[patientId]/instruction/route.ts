@@ -10,16 +10,16 @@ export async function POST(
   try {
     const { patientId } = await params;
     const body = await request.json();
-    const { doctorId, instruction } = body;
+    const { hospitalId, doctorId, instruction } = body;
 
-    if (!doctorId || !instruction) {
+    if (!hospitalId || !instruction) {
       return NextResponse.json(
-        { error: 'Doctor ID and instruction are required' },
+        { error: 'Hospital ID and instruction are required' },
         { status: 400 }
       );
     }
 
-    // Verify patient case exists
+    // Verify patient case exists and belongs to this hospital
     const patientCase = await db.getPatientCase(patientId);
     if (!patientCase) {
       return NextResponse.json(
@@ -28,11 +28,20 @@ export async function POST(
       );
     }
 
-    // Create instruction
+    // Verify hospital is authorized (assigned to this case)
+    if (patientCase.assignedHospitalId !== hospitalId) {
+      return NextResponse.json(
+        { error: 'Unauthorized: Hospital not assigned to this case' },
+        { status: 403 }
+      );
+    }
+
+    // Create instruction - hospitalId is required, doctorId is optional
     const newInstruction: DoctorInstruction = {
       instructionId: generateId(),
       patientId,
-      doctorId,
+      hospitalId,
+      doctorId: doctorId || undefined, // Optional
       instruction,
       timestamp: new Date().toISOString(),
       read: false,

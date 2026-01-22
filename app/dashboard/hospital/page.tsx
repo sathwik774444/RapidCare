@@ -6,7 +6,7 @@ import { PatientCase, DoctorInstruction } from '@/lib/types';
 import NotificationPopup from '@/components/NotificationPopup';
 import { Notification } from '@/lib/types';
 
-export default function DoctorDashboard() {
+export default function HospitalDashboard() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [patientCases, setPatientCases] = useState<PatientCase[]>([]);
@@ -18,7 +18,7 @@ export default function DoctorDashboard() {
     const storedUser = localStorage.getItem('user');
     const storedRole = localStorage.getItem('role');
     
-    if (!storedUser || storedRole !== 'doctor') {
+    if (!storedUser || storedRole !== 'hospital') {
       router.push('/');
       return;
     }
@@ -26,13 +26,13 @@ export default function DoctorDashboard() {
     setUser(JSON.parse(storedUser));
   }, [router]);
 
-  // Fetch patient cases
+  // Fetch patient cases by hospitalId
   useEffect(() => {
     if (!user) return;
 
     const fetchCases = async () => {
       try {
-        const response = await fetch(`/api/doctor/${user.doctorId}/cases`);
+        const response = await fetch(`/api/hospital/${user.hospitalId}/cases`);
         const data = await response.json();
         if (response.ok) {
           const previousCases = patientCases;
@@ -106,7 +106,7 @@ export default function DoctorDashboard() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          doctorId: user.doctorId,
+          hospitalId: user.hospitalId, // Use hospitalId instead of doctorId
           instruction: instructionText,
         }),
       });
@@ -163,9 +163,9 @@ export default function DoctorDashboard() {
       <div className="max-w-7xl mx-auto mb-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Doctor Dashboard</h1>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Hospital Dashboard</h1>
             <p className="text-gray-600">
-              Welcome, Dr. {user.doctorName} | {user.hospitalName}
+              Welcome, {user.hospitalName}
             </p>
           </div>
           <button
@@ -334,7 +334,7 @@ export default function DoctorDashboard() {
                 )}
               </div>
 
-              {/* Doctor Instructions Panel */}
+              {/* Hospital Instructions Panel */}
               <div className="card">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">Send Medical Instructions</h2>
                 <form onSubmit={handleSendInstruction} className="space-y-4">
